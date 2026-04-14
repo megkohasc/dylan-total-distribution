@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<!-- README: THIS FILE IS SORTED BY DISTRIBUTION BASED IN SOUTHERN CALIFORNIA-->
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive California Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+    .legend {
+      background: white;
+      padding: 10px;
+      line-height: 1.5;
+      position: absolute;
+      bottom: 30px;
+      left: 10px;
+      z-index: 1000;
+      border-radius: 5px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.3);
+      font-family: Arial, sans-serif;
+    }
+    .legend h4 {
+      margin: 0 0 5px;
+    }
+    .legend ul li {
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div class="legend">
+  <h4>Distribution:</h4>
+  <ul id="county-list" style="margin: 0; padding-left: 20px;"></ul>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const map = L.map('map').setView([34.0, -118.25], 7);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap contributors'
+}).addTo(map);
+
+// Store Mapping
+const countyCityData = {
+
+"ABC": [
+{ name: "ABC WHITTIER - FRANK", coords: [33.91727003572164, -118.04312176551576], color: "red" },
+{ name: "ABC ANAHEIM - FRANK", coords: [33.81117541732508, -117.89404738641242], color: "red" },
+{ name: "ABC MONROVIA - FRANK", coords: [34.108242402336714, -118.00701296835695], color: "red" },
+{ name: "ABC ONTARIO - FRANK", coords: [34.05672305518711, -117.67731001374659], color: "red" },
+{ name: "ABC LA - JACOB", coords: [34.01745625903378, -118.20926484978443], color: "red" },
+{ name: "ABC OXNARD - JACOB", coords: [34.2565439437123, -119.16395881057497], color: "red" },
+{ name: "ABC GARDENA - BRANDON", coords: [33.856713004737664, -118.28191801179422], color: "red" },
+{ name: "ABC LA MIRADA - BRANDON", coords: [33.88206925347275, -118.01344322704236], color: "red" },
+{ name: "ABC PALM DESERT - KAILA", coords: [33.798963534159896, -116.3802009202898], color: "red" },
+{ name: "ABC SAN DIEGO - ALEX", coords: [32.83543434123462, -117.16184443523142], color: "red" },
+{ name: "ABC EL CAJON - ALEX", coords: [32.798024456748585, -116.97282334704221], color: "red" },
+{ name: "ABC SAN MARCOS - ALEX", coords: [33.14335219384722, -117.15326909307619], color: "red" },
+{ name: "ABC GARDENA (182nd) - JUSTIN", coords: [33.870733467119415, -118.28252484590723], color: "red" },
+{ name: "ABC CHATSWORTH - DYLAN", coords: [34.24124523145087, -118.57172190809325], color: "red" },
+{ name: "ABC RIVERSIDE - CHRIS", coords: [33.994180691443084, -117.36607430635078], color: "red" },
+{ name: "ABC SAN BERNARDINO - CHRIS", coords: [34.07618801176381, -117.27570594993475], color: "red" },
+],
+
+"QXO": [
+{ name: "QXO PICO RIVERA - RENE", coords: [33.97198552053776, -118.11885330783373], color: "blue" },
+{ name: "QXO ORANGE - RENE", coords: [33.798368962593955, -117.861458244301], color: "blue" },
+{ name: "QXO SANTA ANA - RENE", coords: [33.71034808177012, -117.91363084614478], color: "blue" },
+{ name: "QXO LONG BEACH - RENE", coords: [33.81406920129267, -118.17606524016703], color: "blue" },
+{ name: "QXO ANAHEIM - CHRIS", coords: [33.85235561398197, -117.9187736134279], color: "blue" },
+{ name: "QXO OXNARD - JACOB", coords: [34.229213729973004, -119.16891496065135], color: "blue" },
+{ name: "QXO VISTA - KAILA", coords: [33.15182820501515, -117.23038564555002], color: "blue" },
+{ name: "QXO SAN DIEGO - ALEX", coords: [32.83759177546331, -117.13583955871516], color: "blue" },
+{ name: "QXO EL CAJON - ALEX", coords: [32.798168180399, -116.97402594716918], color: "blue" },
+{ name: "QXO GARDENA - JUSTIN", coords: [33.902229491831704, -118.31124771807694], color: "blue" },
+{ name: "QXO VAN NUYS - JUSTIN", coords: [34.214094161860174, -118.46436363887094], color: "blue" },
+{ name: "QXO LOS ANGELES - JUSTIN", coords: [33.989793347977354, -118.29633936954274], color: "blue" },
+{ name: "QXO ROSEMEAD - JUSTIN", coords: [34.0623870124969, -118.07999357938034], color: "blue" },
+{ name: "QXO SUN VALLEY - DYLAN", coords: [34.24357949425157, -118.38843652691368], color: "blue" },
+{ name: "QXO SAN BERNARDINO - CHRIS", coords: [34.07323119894079, -117.27813444736564], color: "blue" },
+{ name: "QXO RIVERSIDE - CHRIS", coords: [33.98772768999759, -117.3608707361576], color: "blue" },
+{ name: "QXO WALNUT - BRANDON", coords: [34.01447039472041, -117.85838626014171], color: "blue" },
+],
+
+"SRS":[
+{ name: "SRS VISTA - KAILA", coords: [33.20703048619685, -117.25126817438357], color: "beige" },
+{ name: "SRS SAN DIEGO - ALEX", coords: [32.88254248211888, -117.19646433206589], color: "beige" },
+],
+
+"RWC":[
+{ name: "RWC LAKE ELSINORE - BRANDON", coords: [33.68433821547334, -117.33345079396632], color: "black" },
+{ name: "RWC SAN MARCOS - KAILA", coords: [33.13806398623284, -117.19701564555054], color: "black" },
+{ name: "RWC PALM DESERT - KAILA", coords: [33.838786104532964, -116.50780433203204], color: "black" },
+{ name: "RWC SPRING VALLEY - ALEX", coords: [32.71558911511767, -117.0115648033488], color: "black" },
+{ name: "RWC PLACENTIA - CHRIS", coords: [33.865232265235264, -117.83334193505331], color: "black" },
+{ name: "RWC SAN BERNARDINO - CHRIS", coords: [34.05846457072466, -117.28503739464134], color: "black" },
+]
+
+};
+
+const allMarkers = [];
+
+// SHOW ALL CITIES AT ONCE
+function showCities() {
+
+Object.keys(countyCityData).forEach(county => {
+
+const cities = countyCityData[county] || [];
+
+cities.forEach(city => {
+
+const icon = L.divIcon({
+className: '',
+html: `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='${city.color}' stroke='black' stroke-width='2'/></svg>`
+});
+
+const marker = L.marker(city.coords, { icon })
+.addTo(map)
+.bindPopup(`<strong>${city.name}</strong>`);
+
+allMarkers.push(marker);
+
+});
+
+});
+
+}
+
+// LEGEND COLORS
+const countyColors = {
+"ABC": "red",
+"QXO": "blue",
+"SRS": "beige",
+"RWC": "black"
+};
+
+const countyList = document.getElementById('county-list');
+
+Object.keys(countyCityData).forEach(county => {
+
+const li = document.createElement('li');
+
+li.innerHTML = `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${countyColors[county]};margin-right:6px;border:1px solid #000;"></span>${county}`;
+
+countyList.appendChild(li);
+
+});
+
+// LOAD ALL MARKERS
+showCities();
+
+// COUNTY BOUNDARIES
+fetch('https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/california-counties.geojson')
+.then(res => res.json())
+.then(data => {
+
+const geojsonLayer = L.geoJSON(data, {
+
+style: {
+color: '#444',
+weight: 1,
+fillColor: '#66b3ff',
+fillOpacity: 0.4
+},
+
+onEachFeature: function (feature, layer) {
+
+layer.on({
+click: function (e) {
+map.fitBounds(e.target.getBounds());
+}
+});
+
+layer.bindPopup(`<strong>${feature.properties.name}</strong>`);
+
+}
+
+}).addTo(map);
+
+});
+
+</script>
+
+</body>
+</html>
